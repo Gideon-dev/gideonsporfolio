@@ -15,5 +15,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     })),
     { url: `${site.url}/tools/integration-status`, lastModified, changeFrequency: "monthly", priority: 0.7 },
+    { url: `${site.url}/tools/integration-status/v1`, lastModified, changeFrequency: "yearly", priority: 0.4 },
   ];
 }

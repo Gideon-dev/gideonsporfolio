@@ -178,7 +178,7 @@ export const v2UpgradeStages = [
 /** What version 2 still does not do. */
 export const v2RemainingLimits = [
   "A check proves what it asserts and no more. Each one says what it leaves unproven, and the page flags a weak one.",
-  "Nothing writes the checks for you. A wired screen with no check is shown as unverified, not as passing.",
+  "Checks are not generated automatically. Claude writes one when it logs an ask or wires a screen; anything wired before that, or by hand, stays unverified until a check is added.",
   "A smoke sees what the browser sees. Calls made on the server are invisible to it, so it asserts what is rendered.",
   "The suite runs against a shared staging backend, so it is not a merge gate: a red run never fails lint.",
   "The nightly run is Windows only for now, and each developer sets it up. macOS and Linux scheduling and a CI recipe are planned for version 3.",
@@ -313,6 +313,84 @@ export default async function Page() {
   if (process.env.INTEGRATION_STATUS_PAGE !== "on") notFound();
   return <IntegrationStatusPage report={getAppReport("job-board")} />;
 }`;
+
+/* ---------- versions of the docs ---------- */
+
+export type DocsVersion = "v1" | "v2";
+
+/** Each published version of the docs, newest first. The first is the default route. */
+export const integrationStatusVersions = [
+  { id: "v2", version: "2.0.0", href: "/tools/integration-status", latest: true },
+  { id: "v1", version: "1.0.0", href: "/tools/integration-status/v1", latest: false },
+] as const satisfies readonly { id: DocsVersion; version: string; href: string; latest: boolean }[];
+
+/* ---------- version 1, as it was documented before v2 ---------- */
+
+export const integrationStatusV1 = {
+  version: "1.0.0",
+  tagline: "One typed source of truth for what the frontend can actually do against the backend.",
+  summary:
+    "A small package for JavaScript and TypeScript monorepos. Every app's screens and every ask to the backend live in one typed data file. From that data it generates a markdown report that lint keeps current, and a status page each app can serve behind a flag.",
+  adoption: "In use in two client monorepos, across eight Next.js apps. Packaged as a Claude Code plugin.",
+  tags: ["TypeScript", "Next.js", "Turborepo", "Claude Code plugin"],
+  // v1 had the first five steps; v2 added "Verify".
+  steps: integrationStatus.steps.slice(0, 5),
+  limits: [
+    "Nothing is detected automatically. The data is only as good as the logging.",
+    "The stale-doc check runs with pnpm lint. Repos without CI rely on people running it.",
+    "It describes the integration; it does not test it.",
+  ],
+} as const;
+
+export const typesExampleV1 = `export const MODULE_STATUSES = ["connected", "partial", "ready", "blocked", "no-backend"] as const;
+
+export interface Module {
+  id: string;                       // the page's #module-<id> anchor
+  area: string;                     // heading it is listed under
+  name: string;
+  status: ModuleStatus;
+  routes: ReadonlyArray<string>;    // route paths
+  endpoints: ReadonlyArray<string>; // SDK function or "METHOD /path"
+  note: string;                     // what works, what is mock, and why
+  asks?: ReadonlyArray<string>;     // ids of asks that stop or limit it
+}
+
+export const ASK_KINDS = ["security", "bug", "missing", "contract", "environment", "question"] as const;
+export const ASK_STATUSES = ["open", "claimed", "fixed"] as const;
+
+export interface Ask {
+  id: string;
+  title: string;
+  kind: AskKind;
+  priority: "urgent" | "high" | "normal" | "low";
+  audience: "backend" | "product";
+  status: AskStatus;
+  logged: string;                // YYYY-MM-DD, found or last re-checked
+  fixed?: string;                // YYYY-MM-DD, set with "claimed" or "fixed"
+  where: ReadonlyArray<string>;  // endpoints, DTOs and screens involved
+  what: string;                  // the exact ask
+  why: string;                   // what it breaks for the people using the app
+  answer?: string;               // what the backend answered or shipped
+}`;
+
+export const scriptsExampleV1 = `{
+  "scripts": {
+    "status:doc": "node packages/integration-status/scripts/write-doc.mjs",
+    "lint": "oxlint --type-aware && pnpm status:doc --check"
+  }
+}`;
+
+export const layoutExampleV1 = `packages/integration-status/
+├─ package.json          # exports ./report, ./labels, ./types
+├─ scripts/write-doc.mjs # renders and checks the markdown
+└─ src/
+   ├─ types.ts           # Module, Ask and their status unions
+   ├─ labels.ts          # one set of labels for the doc and the page
+   ├─ report.ts          # validate() and getAppReport()
+   ├─ render-doc.ts      # markdown renderer
+   └─ data/
+      ├─ asks.ts         # every ask, merged
+      └─ <app>.ts        # one module list per app`;
 
 export const layoutExample = `packages/integration-status/
 ├─ package.json          # exports ./report, ./labels, ./evidence, ./types
