@@ -38,12 +38,12 @@ export const askKindLabels: Record<AskKind, { label: string; meaning: string }> 
 export const integrationStatus = {
   slug: "integration-status",
   name: "integration-status",
-  version: "2.0.0",
+  version: "2.1.0",
   tagline: "One typed source of truth for what the frontend can actually do against the backend, with checks that prove it.",
   summary:
     "A small package for JavaScript and TypeScript monorepos. Every app's screens and every ask to the backend live in one typed data file. From that data it generates a markdown report that lint keeps current, and a status page each app can serve behind a flag. Version 2 adds an optional Playwright layer that tests what the data claims and shows the evidence beside each status.",
   adoption:
-    "Version 1 is in use in two client monorepos, across eight Next.js apps. Version 2 is in local testing before it replaces it. Packaged as a Claude Code plugin.",
+    "In use in two client monorepos, across eight Next.js apps. One already runs version 2; the other is still on version 1. Packaged as a Claude Code plugin.",
   tags: ["TypeScript", "Next.js", "Turborepo", "Playwright", "Claude Code plugin"],
 
   problem: {
@@ -130,11 +130,11 @@ export const v2Limits = [
 
 /** What the entry's status leads a check to expect. */
 export const v2Expectations = [
-  { status: "Ask: open", expected: "The probe fails", surprise: "It passes: the backend fixed it without notice." },
-  { status: "Ask: claimed", expected: "Run to find out", surprise: "Pass: mark it fixed. Fail: the claim is not met." },
-  { status: "Ask: fixed", expected: "The probe passes", surprise: "It fails: a regression." },
-  { status: "Module: connected", expected: "The smoke passes", surprise: "It fails: a regression." },
-  { status: "Module: partly connected", expected: "Run to find out", surprise: "It passes: ready to promote." },
+  { status: "Ask: open", expected: "The probe fails", surprise: "It passes: fixed, not yet marked. The backend fixed it without notice." },
+  { status: "Ask: claimed", expected: "Run to find out", surprise: "Pass: fix confirmed, mark it fixed. Fail: fix not on test yet, which waits and is not an alarm." },
+  { status: "Ask: fixed", expected: "The probe passes", surprise: "It fails: broke again." },
+  { status: "Module: connected", expected: "The smoke passes", surprise: "It fails: broke again." },
+  { status: "Module: partly connected", expected: "Run to find out", surprise: "It passes: ready to mark connected." },
 ] as const;
 
 export const v2Upgrades = [
@@ -149,10 +149,10 @@ export const v2Upgrades = [
 
 export const v2Polish = [
   "A list or a grid of modules, with a tab per status and a 'waiting on' filter, so each person can find what is theirs.",
-  "A 'How to read this page' panel: every label with what it means, who acts on it and what they do next. The same text is the tooltip on each badge and the Key section of the markdown doc.",
+  "A 'How to read this page' panel behind a notes icon: every label drawn as the badge you see on the page, with what it means, who acts on it and what they do next. The same text is the tooltip on each badge and the Key section of the markdown doc.",
   "Each check explains itself: what a pass proves, what it did, what came back, and what a pass does not prove.",
   "A critique of each check, derived from its record: weak strength, no declared gaps, a retry, a failure at sign-in rather than on the fault, a write with no clean-up.",
-  "A banner for checks that call for a change, and a separate note for what the last unrecorded run found.",
+  "A 'Needs action now' banner for results that show a break or a status to update, and a logs icon for what the last unrecorded run found.",
   "Copy ask now carries the probe's requests and their results, so a ticket arrives with a repro.",
   "Links that restore the view: ?view=grid&status=blocked&waiting=backend, and #check-<id>.",
   "The page lists data problems in a banner instead of failing to render.",
@@ -175,10 +175,20 @@ export const v2UpgradeStages = [
   { stage: "4. Schedule (opt-in)", adds: "Nightly run, per machine.", dependency: "None" },
 ] as const;
 
+/** What 2.1 changed on the status page, after using 2.0 on a real monorepo. */
+export const v21Changes = [
+  "The run log and the 'How to read this page' key moved off the top of the page, behind two icons in the header. Each opens a side panel on demand. The logs icon shows how many changes the last run found, in red when something broke; clicking an entry jumps to it.",
+  "The key draws every label in its own colour, exactly as it appears on the page, beside what it means, who acts and what they do next.",
+  "Plain test badges: Passing, Still failing, Not tested, or the verdict. A test that fails because its status says it should, such as an open ask's probe, now reads 'Still failing' instead of a green 'Verified'.",
+  "The 'Verified by a check' tile became 'Automated tests': how many have a test, then a bar that splits every wired screen and backend ask into Needs action, Passing, Still failing as expected, Fix not on test yet and No test yet. The groups always add up to the total.",
+  "Plain verdict names: As expected, Broke again, Fixed not yet marked, Fix confirmed, Fix not on test yet, Ready to mark connected. A claimed fix that has not reached the test backend is amber and waits; it is no longer counted as an alarm.",
+  "'Call for a change' became 'Needs action now', on the tile, the banner and the Checks filter.",
+] as const;
+
 /** What version 2 still does not do. */
 export const v2RemainingLimits = [
   "A check proves what it asserts and no more. Each one says what it leaves unproven, and the page flags a weak one.",
-  "Checks are not generated automatically. Claude writes one when it logs an ask or wires a screen; anything wired before that, or by hand, stays unverified until a check is added.",
+  "Checks are not generated automatically. Claude writes one when it logs an ask or wires a screen; anything wired before that, or by hand, shows as 'Not tested' until a check is added.",
   "A smoke sees what the browser sees. Calls made on the server are invisible to it, so it asserts what is rendered.",
   "The suite runs against a shared staging backend, so it is not a merge gate: a red run never fails lint.",
   "The nightly run is Windows only for now, and each developer sets it up. macOS and Linux scheduling and a CI recipe are planned for version 3.",
@@ -320,7 +330,7 @@ export type DocsVersion = "v1" | "v2";
 
 /** Each published version of the docs, newest first. The first is the default route. */
 export const integrationStatusVersions = [
-  { id: "v2", version: "2.0.0", href: "/tools/integration-status", latest: true },
+  { id: "v2", version: "2.1.0", href: "/tools/integration-status", latest: true },
   { id: "v1", version: "1.0.0", href: "/tools/integration-status/v1", latest: false },
 ] as const satisfies readonly { id: DocsVersion; version: string; href: string; latest: boolean }[];
 

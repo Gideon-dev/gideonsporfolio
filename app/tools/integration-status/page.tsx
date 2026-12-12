@@ -25,6 +25,7 @@ import {
   v2Scripts,
   v2UpgradeStages,
   v2Upgrades,
+  v21Changes,
   type AskKind,
   type AskStatus,
   type ModuleStatus,
@@ -104,9 +105,16 @@ export default function IntegrationStatusDocs() {
       <List items={v2Upgrades} />
       <H3>Polish</H3>
       <List items={v2Polish} />
+      <H3>What changed in 2.1</H3>
+      <P>
+        Version 2.1 reworks the status page after a first run on a real monorepo, where the top of the page was crowded
+        and some figures did not add up. The data files, the checks and the scripts are unchanged.
+      </P>
+      <List items={v21Changes} />
       <Callout title="Where v2 stands">
-        Version 2 is finished and tested against a throwaway monorepo with a stub backend. It is in local testing before
-        it replaces version 1 in the client monorepos.
+        Version 2 was tested against a throwaway monorepo with a stub backend, then rolled out to one of the two client
+        monorepos, where it runs with the smoke layer. Version 2.1 comes from that first real use. The
+        other monorepo is still on version 1.
       </Callout>
 
       <H2 id="why">Why it exists</H2>
@@ -209,9 +217,10 @@ export default function IntegrationStatusDocs() {
           "A Copy ask button that copies an ask as plain text, ready for a ticket or a chat.",
           "Deep links to #module-<id> and #ask-<id> that open the right tab.",
           "New in v2: modules as a list or a grid, a tab per status, and a 'waiting on' filter (Frontend, Backend, Product, Check).",
-          "New in v2: a 'How to read this page' panel that says what each label means, who acts on it and what they do next.",
-          "New in v2: a Checks tab, and a verification badge on each module and ask that opens the evidence behind it.",
-          "New in v2: two tiles read together. 'Verified by a check' counts the wired screens and backend asks that have a recorded check: coverage, not health. 'Call for a change' counts the checks whose result no longer matches the status.",
+          "New in v2: a 'How to read this page' panel, behind a notes icon in the header, that draws each label as its badge and says what it means, who acts on it and what they do next.",
+          "New in v2: a Checks tab, and a test badge on each module and ask (Passing, Still failing, Not tested, or the verdict) that opens the evidence behind it.",
+          "New in v2: an 'Automated tests' tile that says how many wired screens and backend asks have a test, and splits all of them into Needs action, Passing, Still failing as expected, Fix not on test yet and No test yet. Beside it, 'Needs action now' counts the results that show a break or a status to update.",
+          "New in v2: a logs icon in the header listing what the last unrecorded run on this machine found, each entry linking to its module or ask.",
         ]}
       />
       <CodeBlock title="apps/<app>/src/app/integration-status/page.tsx" code={routeExample} />
@@ -310,6 +319,12 @@ export default function IntegrationStatusDocs() {
           "The plugin keeps working with a repo that has not been upgraded, and an upgraded repo works for a teammate without the plugin.",
         ]}
       />
+      <H3>From 2.0 to 2.1</H3>
+      <P>
+        Only the page and the package&apos;s labels and report changed, so the data, the checks and the evidence stay as
+        they are. Ask Claude to upgrade integration status: it copies the new page components, which need the shadcn{" "}
+        <Code>sheet</Code> component in the shared UI package, and regenerates the doc.
+      </P>
 
       <H2 id="upkeep">Keeping it current</H2>
       <Table
