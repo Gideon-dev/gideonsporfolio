@@ -38,12 +38,12 @@ export const askKindLabels: Record<AskKind, { label: string; meaning: string }> 
 export const integrationStatus = {
   slug: "integration-status",
   name: "integration-status",
-  version: "2.1.0",
+  version: "4.0.0",
   tagline: "One typed source of truth for what the frontend can actually do against the backend, with checks that prove it.",
   summary:
     "A small package for JavaScript and TypeScript monorepos. Every app's screens and every ask to the backend live in one typed data file. From that data it generates a markdown report that lint keeps current, and a status page each app can serve behind a flag. Version 2 adds an optional Playwright layer that tests what the data claims and shows the evidence beside each status.",
   adoption:
-    "In use in two client monorepos, across eight Next.js apps. One already runs version 2; the other is still on version 1. Packaged as a Claude Code plugin.",
+    "In use in two client monorepos, across eight Next.js apps. One runs version 4; the other is still on version 1. Packaged as the Claude Code plugin integration-status-page.",
   tags: ["TypeScript", "Next.js", "Turborepo", "Playwright", "Claude Code plugin"],
 
   problem: {
@@ -185,13 +185,56 @@ export const v21Changes = [
   "'Call for a change' became 'Needs action now', on the tile, the banner and the Checks filter.",
 ] as const;
 
+/** Releases after 2.1, newest first. */
+export const releases = [
+  {
+    version: "4.0.0",
+    title: "Repos stay up to date",
+    points: [
+      "A repo's own lines leave the plugin's files: apps in src/data/apps.ts, sign-in in smoke/sign-in.ts.",
+      "Setup stamps the repo: the plugin version in package.json, a fingerprint of each plugin file in a lock.",
+      "'Update integration status' replaces files nobody edited, merges edited ones with you, and shows the plan first.",
+      "Breaking: a 3.x repo moves to the new layout once, on its first update.",
+    ],
+  },
+  {
+    version: "3.0.0",
+    title: "Renamed to integration-status-page",
+    points: [
+      "Install as integration-status-page@dev-plugins. Old installs follow the rename on a marketplace update.",
+      "Each release bumps the version: users get the version, not the latest commit.",
+      "Nothing in a repo is renamed.",
+    ],
+  },
+] as const;
+
+export const installCommands = `claude plugin marketplace add Gideon-dev/claude-plugins
+claude plugin install integration-status-page@dev-plugins`;
+
+export const updateCommands = `claude plugin marketplace update dev-plugins
+claude plugin update integration-status-page@dev-plugins`;
+
+/** What to ask Claude in a repo. */
+export const repoSetup = [
+  { repo: "Doesn't have it yet", ask: "set up integration status", does: "Copies the files, lists every screen, stamps the repo." },
+  { repo: "Already has it", ask: "what's the integration status?", does: "Nothing to set up: the files are committed." },
+  { repo: "Wants the checks", ask: "add the smoke layer", does: "Adds Playwright checks; needs a test account." },
+  { repo: "After a release", ask: "update integration status", does: "Replaces unedited files, merges edited ones. Plan first." },
+] as const;
+
+/** What an update touches, by layer. */
+export const updateLayers = [
+  { layer: "Core and page", updates: "Package code, page components", never: "src/data/" },
+  { layer: "Smoke layer", updates: "Also runner, helpers, reporter, config", never: "Also your checks, smoke/sign-in.ts, smoke/.env" },
+] as const;
+
 /** What version 2 still does not do. */
 export const v2RemainingLimits = [
   "A check proves what it asserts and no more. Each one says what it leaves unproven, and the page flags a weak one.",
   "Checks are not generated automatically. Claude writes one when it logs an ask or wires a screen; anything wired before that, or by hand, shows as 'Not tested' until a check is added.",
   "A smoke sees what the browser sees. Calls made on the server are invisible to it, so it asserts what is rendered.",
   "The suite runs against a shared staging backend, so it is not a merge gate: a red run never fails lint.",
-  "The nightly run is Windows only for now, and each developer sets it up. macOS and Linux scheduling and a CI recipe are planned for version 3.",
+  "The nightly run is Windows only for now, and each developer sets it up. macOS and Linux scheduling and a CI recipe are planned.",
   "A decision made in conversation and never written down is still invisible.",
 ] as const;
 
@@ -330,7 +373,7 @@ export type DocsVersion = "v1" | "v2";
 
 /** Each published version of the docs, newest first. The first is the default route. */
 export const integrationStatusVersions = [
-  { id: "v2", version: "2.1.0", href: "/tools/integration-status", latest: true },
+  { id: "v2", version: "4.0.0", href: "/tools/integration-status", latest: true },
   { id: "v1", version: "1.0.0", href: "/tools/integration-status/v1", latest: false },
 ] as const satisfies readonly { id: DocsVersion; version: string; href: string; latest: boolean }[];
 

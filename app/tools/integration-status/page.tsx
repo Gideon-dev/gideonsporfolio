@@ -10,14 +10,19 @@ import {
   askExample,
   askKindLabels,
   askStatusLabels,
+  installCommands,
   integrationStatus as tool,
   layoutExample,
   moduleStatusLabels,
   pendingExample,
   probeExample,
+  releases,
+  repoSetup,
   routeExample,
   scriptsExample,
   typesExample,
+  updateCommands,
+  updateLayers,
   v2Expectations,
   v2Limits,
   v2Polish,
@@ -45,6 +50,7 @@ export const metadata: Metadata = {
 const toc = [
   { id: "introduction", label: "Introduction" },
   { id: "whats-new", label: "What's new in v2" },
+  { id: "releases", label: "3.0 and 4.0" },
   { id: "why", label: "Why it exists" },
   { id: "how-it-works", label: "How it works" },
   { id: "data-model", label: "Data model" },
@@ -53,7 +59,7 @@ const toc = [
   { id: "status-page", label: "The status page" },
   { id: "testing", label: "Testing the claims" },
   { id: "scripts", label: "Scripts" },
-  { id: "installation", label: "Installation" },
+  { id: "installation", label: "Install and update" },
   { id: "upgrading", label: "Upgrading from v1" },
   { id: "upkeep", label: "Keeping it current" },
   { id: "limits", label: "Limits" },
@@ -113,9 +119,20 @@ export default function IntegrationStatusDocs() {
       <List items={v21Changes} />
       <Callout title="Where v2 stands">
         Version 2 was tested against a throwaway monorepo with a stub backend, then rolled out to one of the two client
-        monorepos, where it runs with the smoke layer. Version 2.1 comes from that first real use. The
-        other monorepo is still on version 1.
+        monorepos, where it runs with the smoke layer and is now on 4.0. Version 2.1 comes from that first real use.
+        The other monorepo is still on version 1.
       </Callout>
+
+      <H2 id="releases">3.0 and 4.0</H2>
+      <P>Two releases on top of 2.1. The data, the checks and the page work as before.</P>
+      {releases.map((release) => (
+        <div key={release.version}>
+          <H3>
+            {release.version}: {release.title}
+          </H3>
+          <List items={release.points} />
+        </div>
+      ))}
 
       <H2 id="why">Why it exists</H2>
       <List items={tool.problem.points} />
@@ -268,11 +285,26 @@ export default function IntegrationStatusDocs() {
         rows={v2Scripts.map((row) => [<Code key={row.command}>{row.command}</Code>, row.does])}
       />
 
-      <H2 id="installation">Installation</H2>
-      <P>
-        The tool ships as a Claude Code plugin with a setup skill that scaffolds it into an existing pnpm and Turborepo
-        monorepo. The plugin repository is private; access is available on request.
-      </P>
+      <H2 id="installation">Install and update</H2>
+      <P>A Claude Code plugin in a public repo. Install once per machine, from a terminal (works in VS Code too):</P>
+      <CodeBlock title="Install" code={installCommands} />
+      <P>Then start a new session, and ask Claude in the repo:</P>
+      <Table
+        head={["The repo", "Ask", "What happens"]}
+        rows={repoSetup.map((row) => [row.repo, <Code key={row.ask}>{row.ask}</Code>, row.does])}
+      />
+      <H3>Get a new release</H3>
+      <P>Update the plugin, start a new session, then ask each repo to update integration status.</P>
+      <CodeBlock title="Update" code={updateCommands} />
+      <Table
+        head={["Layer", "An update refreshes", "Never touched"]}
+        rows={updateLayers.map((row) => [row.layer, row.updates, row.never])}
+      />
+      <Callout title="Auto-update">
+        Turn it on for <Code>dev-plugins</Code> under <Code>/plugin</Code> → Marketplaces to skip the commands. Repos
+        still update only when asked.
+      </Callout>
+      <H3>What setup does</H3>
       <Steps>
         <Step title="Detect the repo">
           <p>
@@ -306,8 +338,8 @@ export default function IntegrationStatusDocs() {
 
       <H2 id="upgrading">Upgrading from v1</H2>
       <P>
-        The tool copies its code into the repo, so updating the plugin changes nothing in a repo that is already set up.
-        The upgrade is a guided merge in four stages. Each is one commit and can be reverted on its own, and the last two
+        The tool copies its code into the repo. Up to 3.x, updating the plugin changed nothing in a repo already set up;
+        the v1 to v2 upgrade is a guided merge in four stages. Each is one commit and can be reverted on its own, and the last two
         are opt-in.
       </P>
       <Table head={["Stage", "Adds", "New dependency"]} rows={v2UpgradeStages.map((row) => [row.stage, row.adds, row.dependency])} />
@@ -324,6 +356,12 @@ export default function IntegrationStatusDocs() {
         Only the page and the package&apos;s labels and report changed, so the data, the checks and the evidence stay as
         they are. Ask Claude to upgrade integration status: it copies the new page components, which need the shadcn{" "}
         <Code>sheet</Code> component in the shared UI package, and regenerates the doc.
+      </P>
+
+      <H3>From 3.x to 4.0</H3>
+      <P>
+        Ask Claude to update integration status. On the first update it moves the repo&apos;s own lines into{" "}
+        <Code>src/data/apps.ts</Code> and <Code>smoke/sign-in.ts</Code>, then stamps the repo. Later updates need no move.
       </P>
 
       <H2 id="upkeep">Keeping it current</H2>
