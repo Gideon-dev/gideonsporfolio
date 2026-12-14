@@ -38,7 +38,7 @@ export const askKindLabels: Record<AskKind, { label: string; meaning: string }> 
 export const integrationStatus = {
   slug: "integration-status",
   name: "integration-status",
-  version: "4.0.2",
+  version: "4.0.3",
   tagline: "One typed source of truth for what the frontend can actually do against the backend, with checks that prove it.",
   summary:
     "A small package for JavaScript and TypeScript monorepos. Every app's screens and every ask to the backend live in one typed data file. From that data it generates a markdown report that lint keeps current, and a status page each app can serve behind a flag. Version 2 adds an optional Playwright layer that tests what the data claims and shows the evidence beside each status.",
@@ -186,6 +186,14 @@ export const v21Changes = [
 /** Releases after 2.1, newest first. */
 export const releases = [
   {
+    version: "4.0.3",
+    title: "One upgrade path from any version",
+    points: [
+      "'Update integration status' now takes a repo from wherever it stands to the current version, including one set up before the data model had a version.",
+      "The README explains it as one table: what the repo's package.json has, what Claude does, how many commits.",
+    ],
+  },
+  {
     version: "4.0.2",
     title: "Status colours on any theme",
     points: [
@@ -240,9 +248,9 @@ export const repoSetup = [
 
 /** A version 1 repo moving to the latest, in order. */
 export const v1ToLatest = [
-  { step: "1. Data model", ask: "upgrade integration status to v2", does: "Pending items, claimed dates, lag rules. Lint lists any status that has fallen behind." },
-  { step: "2. Page", ask: "go on with the page", does: "Swaps a custom page for the plugin's: grid view, key, waiting-on filters." },
-  { step: "3. Stamp", ask: "update integration status", does: "Merges what differs, writes the lock, sets the version." },
+  { step: "1. Data model", does: "Pending items, claimed dates, lag rules. Lint lists any status that has fallen behind." },
+  { step: "2. Page", does: "Swaps a custom page for the plugin's: grid view, key, waiting-on filters." },
+  { step: "3. Stamp", does: "Merges what differs, writes the lock, sets the version." },
 ] as const;
 
 /** What an update touches, by layer. */
@@ -396,7 +404,7 @@ export type DocsVersion = "v1" | "v2";
 
 /** Each published version of the docs, newest first. The first is the default route. */
 export const integrationStatusVersions = [
-  { id: "v2", version: "4.0.2", href: "/tools/integration-status", latest: true },
+  { id: "v2", version: "4.0.3", href: "/tools/integration-status", latest: true },
   { id: "v1", version: "1.0.0", href: "/tools/integration-status/v1", latest: false },
 ] as const satisfies readonly { id: DocsVersion; version: string; href: string; latest: boolean }[];
 

@@ -364,11 +364,11 @@ export default function IntegrationStatusDocs() {
       </P>
 
       <H3>From 1.x to 4.x</H3>
-      <P>Three commits, one ask each. Each leaves lint and the type check green.</P>
-      <Table
-        head={["Step", "Ask", "What happens"]}
-        rows={v1ToLatest.map((row) => [row.step, <Code key={row.step}>{row.ask}</Code>, row.does])}
-      />
+      <P>
+        Ask Claude <Code>update integration status</Code>. It takes the repo through three commits, each leaving lint
+        and the type check green:
+      </P>
+      <Table head={["Step", "What happens"]} rows={v1ToLatest.map((row) => [row.step, row.does])} />
       <Callout title="A custom page">
         From 4.0 the page components are the plugin&apos;s, so a repo that built its own takes the plugin&apos;s whole in
         step 2. What it customised becomes a change to the plugin.
