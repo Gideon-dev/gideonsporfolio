@@ -17,6 +17,7 @@ import {
   pendingExample,
   probeExample,
   releases,
+  v1ToLatest,
   repoSetup,
   routeExample,
   scriptsExample,
@@ -50,7 +51,7 @@ export const metadata: Metadata = {
 const toc = [
   { id: "introduction", label: "Introduction" },
   { id: "whats-new", label: "What's new in v2" },
-  { id: "releases", label: "3.0 and 4.0" },
+  { id: "releases", label: "Releases" },
   { id: "why", label: "Why it exists" },
   { id: "how-it-works", label: "How it works" },
   { id: "data-model", label: "Data model" },
@@ -119,11 +120,10 @@ export default function IntegrationStatusDocs() {
       <Callout title="Where v2 stands">
         Version 2 was tested against a throwaway monorepo with a stub backend, then rolled out to one of the two client
         monorepos, where it runs with the smoke layer and is now on 4.0. Version 2.1 comes from that first real use.
-        The other monorepo is still on version 1.
       </Callout>
 
-      <H2 id="releases">3.0 and 4.0</H2>
-      <P>Two releases on top of 2.1. The data, the checks and the page work as before.</P>
+      <H2 id="releases">Releases since 2.1</H2>
+      <P>The data, the checks and the page work as before in each.</P>
       {releases.map((release) => (
         <div key={release.version}>
           <H3>
@@ -362,6 +362,17 @@ export default function IntegrationStatusDocs() {
         Ask Claude to update integration status. On the first update it moves the repo&apos;s own lines into{" "}
         <Code>src/data/apps.ts</Code> and <Code>smoke/sign-in.ts</Code>, then stamps the repo. Later updates need no move.
       </P>
+
+      <H3>From 1.x to 4.x</H3>
+      <P>Three commits, one ask each. Each leaves lint and the type check green.</P>
+      <Table
+        head={["Step", "Ask", "What happens"]}
+        rows={v1ToLatest.map((row) => [row.step, <Code key={row.step}>{row.ask}</Code>, row.does])}
+      />
+      <Callout title="A custom page">
+        From 4.0 the page components are the plugin&apos;s, so a repo that built its own takes the plugin&apos;s whole in
+        step 2. What it customised becomes a change to the plugin.
+      </Callout>
 
       <H2 id="upkeep">Keeping it current</H2>
       <Table
