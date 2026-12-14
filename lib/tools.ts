@@ -42,8 +42,6 @@ export const integrationStatus = {
   tagline: "One typed source of truth for what the frontend can actually do against the backend, with checks that prove it.",
   summary:
     "A small package for JavaScript and TypeScript monorepos. Every app's screens and every ask to the backend live in one typed data file. From that data it generates a markdown report that lint keeps current, and a status page each app can serve behind a flag. Version 2 adds an optional Playwright layer that tests what the data claims and shows the evidence beside each status.",
-  adoption:
-    "In use in two client monorepos, across eight Next.js apps. One runs version 4; the other is still on version 1. Packaged as the Claude Code plugin integration-status-page.",
   tags: ["TypeScript", "Next.js", "Turborepo", "Playwright", "Claude Code plugin"],
 
   problem: {

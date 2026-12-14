@@ -31,7 +31,6 @@ const Tools = () => (
           <h3 className="mt-5 font-mono text-3xl font-semibold tracking-tight text-white-800 sm:text-4xl">{tool.name}</h3>
           <p className="mt-4 text-lg leading-relaxed text-white-700">{tool.tagline}</p>
           <p className="mt-4 leading-relaxed text-white-600">{tool.summary}</p>
-          <p className="mt-4 text-sm text-white-500">{tool.adoption}</p>
           <div className="mt-8 flex flex-wrap gap-x-8 gap-y-3">
             <Link href={`/tools/${tool.slug}`} className="hero-link">
               Read the docs <span aria-hidden="true">→</span>
