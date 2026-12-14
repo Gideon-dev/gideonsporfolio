@@ -72,7 +72,6 @@ export default function IntegrationStatusDocsV1() {
         <H2 id="introduction">Introduction</H2>
       </div>
       <P>{v1.summary}</P>
-      <P>{v1.adoption}</P>
       <Callout title="The rule it enforces">
         If a screen is wired, or a backend problem is found, it is written down as data in the same pull request.
         Everything else (the doc, the page, the counts) is generated from that.

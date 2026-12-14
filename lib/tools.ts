@@ -382,7 +382,6 @@ export const integrationStatusV1 = {
   tagline: "One typed source of truth for what the frontend can actually do against the backend.",
   summary:
     "A small package for JavaScript and TypeScript monorepos. Every app's screens and every ask to the backend live in one typed data file. From that data it generates a markdown report that lint keeps current, and a status page each app can serve behind a flag.",
-  adoption: "In use in two client monorepos, across eight Next.js apps. Packaged as a Claude Code plugin.",
   tags: ["TypeScript", "Next.js", "Turborepo", "Claude Code plugin"],
   // v1 had the first five steps; v2 added "Verify".
   steps: integrationStatus.steps.slice(0, 5),
