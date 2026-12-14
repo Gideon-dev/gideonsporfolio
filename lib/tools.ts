@@ -38,7 +38,7 @@ export const askKindLabels: Record<AskKind, { label: string; meaning: string }> 
 export const integrationStatus = {
   slug: "integration-status",
   name: "integration-status",
-  version: "4.0.1",
+  version: "4.0.2",
   tagline: "One typed source of truth for what the frontend can actually do against the backend, with checks that prove it.",
   summary:
     "A small package for JavaScript and TypeScript monorepos. Every app's screens and every ask to the backend live in one typed data file. From that data it generates a markdown report that lint keeps current, and a status page each app can serve behind a flag. Version 2 adds an optional Playwright layer that tests what the data claims and shows the evidence beside each status.",
@@ -185,6 +185,14 @@ export const v21Changes = [
 
 /** Releases after 2.1, newest first. */
 export const releases = [
+  {
+    version: "4.0.2",
+    title: "Status colours on any theme",
+    points: [
+      "The page colours statuses with success and warning theme tokens. Setup now adds them when the theme lacks them; without them every status rendered black and white.",
+      "Docs only: no repo file changes.",
+    ],
+  },
   {
     version: "4.0.1",
     title: "Fixes from a second repo",
@@ -388,7 +396,7 @@ export type DocsVersion = "v1" | "v2";
 
 /** Each published version of the docs, newest first. The first is the default route. */
 export const integrationStatusVersions = [
-  { id: "v2", version: "4.0.1", href: "/tools/integration-status", latest: true },
+  { id: "v2", version: "4.0.2", href: "/tools/integration-status", latest: true },
   { id: "v1", version: "1.0.0", href: "/tools/integration-status/v1", latest: false },
 ] as const satisfies readonly { id: DocsVersion; version: string; href: string; latest: boolean }[];
 
